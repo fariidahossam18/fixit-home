@@ -47,11 +47,12 @@ fixit-home/
 │   ├── utils/                # helpers, constants, rating calculation
 │   └── seed.js               # demo data
 ├── client/
-│   ├── public/index.html     # HTML template (+ styles)
-│   └── src/                  # React: index.jsx, App.jsx, api.js, components/, pages/, context/, hooks/
-├── webpack.config.js
-├── babel.config.json
-├── package.json / package-lock.json
+│   ├── public/index.html     # HTML template
+│   ├── src/                  # React: index.jsx, App.jsx, components/, pages/, services/ (API calls), context/, styles/
+│   ├── webpack.config.js     # Webpack + dev server proxy (/api -> 3000)
+│   ├── babel.config.json
+│   └── package.json          # frontend packages
+├── package.json / package-lock.json   # backend packages + scripts
 └── .env.example
 ```
 
@@ -60,14 +61,15 @@ fixit-home/
 Requirements: Node.js (LTS) and MongoDB Community Server running on `mongodb://127.0.0.1:27017`.
 
 ```bash
-npm install
+npm run install-all         # installs the backend (root) and the frontend (client/) packages
 copy .env.example .env      # macOS/Linux: cp .env.example .env  – then set JWT_SECRET
 npm run seed                # optional: demo data
 npm run server              # terminal 1: Express API on http://localhost:3000
-npm run client              # terminal 2: React on http://localhost:3001 (proxies /api to 3000)
+npm run client              # terminal 2: React (Webpack dev server) on http://localhost:3001, proxies /api to 3000
+npm test                    # optional: automatic API tests
 ```
 
-Production: `npm run build` then `npm start` – Express serves the built React app on http://localhost:3000.
+Production: `npm run build` (creates `client/dist`) then `npm start` – Express serves the API and the built React app on http://localhost:3000.
 
 `.env` variables: `PORT` (3000), `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` (e.g. 1d).
 
@@ -102,7 +104,7 @@ Errors are returned as `{ "message": "..." }`.
 | GET | /api/jobs/:id | Logged in | One job |
 | PUT | /api/jobs/:id | Customer | Update an open job |
 | DELETE | /api/jobs/:id | Customer / Admin | Delete a job and its quotes |
-| PATCH | /api/jobs/:id/cancel | Customer | Cancel |
+| PATCH | /api/jobs/:id/cancel | Customer / Admin | Cancel |
 | PATCH | /api/jobs/:id/complete | Customer / Technician | Mark completed |
 | POST | /api/jobs/:id/review | Customer | Add a review |
 | GET | /api/jobs/:id/quotes | Customer / Admin | Quotes on a job |
@@ -112,6 +114,7 @@ Errors are returned as `{ "message": "..." }`.
 | DELETE | /api/quotes/:id | Technician | Delete a quote |
 | PATCH | /api/quotes/:id/withdraw | Technician | Withdraw a quote |
 | PATCH | /api/quotes/:id/accept | Customer | Accept a quote |
+| PATCH | /api/quotes/:id/reject | Customer | Reject a quote |
 | GET | /api/admin/stats | Admin | Dashboard numbers |
 | GET / DELETE | /api/admin/users(/:id) | Admin | List / delete users |
 | GET | /api/admin/technicians | Admin | All technicians |

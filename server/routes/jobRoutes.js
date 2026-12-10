@@ -17,7 +17,7 @@ router.get('/:id', getJobById);
 router.put('/:id', authorizeRole('customer'), updateJob);
 router.delete('/:id', authorizeRole('customer', 'admin'), deleteJob);
 
-router.patch('/:id/cancel', authorizeRole('customer'), cancelJob);
+router.patch('/:id/cancel', authorizeRole('customer', 'admin'), cancelJob);
 router.patch('/:id/complete', authorizeRole('customer', 'technician'), completeJob);
 router.post('/:id/review', authorizeRole('customer'), addReview);
 router.get('/:id/quotes', authorizeRole('customer', 'admin'), getJobQuotes);
