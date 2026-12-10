@@ -80,14 +80,16 @@ const logout = async (req, res) => {
 // GET /api/auth/me  (logged in)
 const getMe = async (req, res) => {
   const user = await User.findById(req.user.userId);
-  if (!user) return res.status(404).json({ message: 'User not found' });
+  // token is valid but the account was deleted (e.g. after npm run seed) -> not authenticated
+  if (!user) return res.status(401).json({ message: 'Your account no longer exists. Please log in again.' });
   res.json(user);
 };
 
 // PUT /api/auth/me  (logged in) - update own account details
 const updateMe = async (req, res) => {
   const user = await User.findById(req.user.userId);
-  if (!user) return res.status(404).json({ message: 'User not found' });
+  // token is valid but the account was deleted (e.g. after npm run seed) -> not authenticated
+  if (!user) return res.status(401).json({ message: 'Your account no longer exists. Please log in again.' });
 
   const { name, phone, area, street } = req.body;
   if (name !== undefined) user.name = name;
