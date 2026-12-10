@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getAllUsers } from '../../services/authService';
+import { getAllUsers, getAdminStats } from '../../services/authService';
 import { getTechnicians } from '../../services/technicianService';
 import { getJobs } from '../../services/jobService';
-import { getQuotes } from '../../services/quoteService';
 import LoadingState from '../../components/common/LoadingState';
 import AlertBanner from '../../components/common/AlertBanner';
 
@@ -32,7 +31,7 @@ function AdminDashboard() {
           getAllUsers(token).catch(() => []),
           getTechnicians({ includeInactive: 'true' }, token).catch(() => []),
           getJobs({}, token).catch(() => []),
-          getQuotes({}, token).catch(() => []),
+          getAdminStats(token).catch(() => null),
         ]);
 
         const usersList = Array.isArray(usersRes)
@@ -44,9 +43,7 @@ function AdminDashboard() {
         const jobsList = Array.isArray(jobsRes)
           ? jobsRes
           : (jobsRes && (jobsRes.jobs || jobsRes.jobRequests || jobsRes.data)) || [];
-        const quotesList = Array.isArray(quotesRes)
-          ? quotesRes
-          : (quotesRes && (quotesRes.quotes || quotesRes.data)) || [];
+        const totalQuotes = (quotesRes && quotesRes.totalQuotes) || 0; // from /api/admin/stats
 
         const pendingVerify = techsList.filter((t) => !t.isVerified).length;
 
@@ -56,7 +53,7 @@ function AdminDashboard() {
             technicians: techsList.length,
             pendingVerification: pendingVerify,
             jobs: jobsList.length,
-            quotes: quotesList.length,
+            quotes: totalQuotes,
           });
         }
       } catch (err) {

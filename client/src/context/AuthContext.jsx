@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loginUser, registerUser, getCurrentUserProfile } from '../services/authService';
+import { loginUser, registerUser, logoutUser, getCurrentUserProfile } from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -96,6 +96,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    if (token) logoutUser(token).catch(() => {}); // tell the server, then delete the token locally
     persistSession('', '', null);
   };
 

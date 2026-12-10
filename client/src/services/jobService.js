@@ -1,10 +1,34 @@
 import { requestApi } from './apiClient';
 
+const currentRole = () => localStorage.getItem('fixit_role') || '';
+
+// One function for "get a list of jobs" - it calls the right endpoint for the logged-in role:
+//   customer   -> GET /api/jobs/mine   (?status=&sort=)
+//   technician -> GET /api/jobs/open   (jobs in the technician's category + areas)
+//   admin      -> GET /api/admin/jobs  (?status=&category=&area=)
 export function getJobs(params = {}, token = '') {
-  return requestApi('/jobs', {
+  const role = currentRole();
+
+  if (params.mine === 'true' || role === 'customer') {
+    return requestApi('/jobs/mine', {
+      method: 'GET',
+      token,
+      params: { status: params.status, sort: params.sort },
+    });
+  }
+
+  if (role === 'technician') {
+    return requestApi('/jobs/open', {
+      method: 'GET',
+      token,
+      params: { area: params.area, search: params.search, sort: params.sort, page: params.page, limit: 50 },
+    });
+  }
+
+  return requestApi('/admin/jobs', {
     method: 'GET',
-    params,
     token,
+    params: { status: params.status, category: params.category, area: params.area },
   });
 }
 
@@ -25,17 +49,22 @@ export function createJobRequest(token, jobData) {
 
 export function updateJobRequest(token, jobId, jobData) {
   return requestApi(`/jobs/${jobId}`, {
-    method: 'PATCH',
+    method: 'PUT',
     token,
     body: jobData,
   });
 }
 
+// Status changes have their own endpoints in the API
 export function updateJobStatus(token, jobId, status) {
-  return requestApi(`/jobs/${jobId}/status`, {
+  const actions = { Cancelled: 'cancel', Completed: 'complete' };
+  const action = actions[status];
+  if (!action) {
+    return Promise.reject(new Error(`Changing a job to "${status}" is not supported`));
+  }
+  return requestApi(`/jobs/${jobId}/${action}`, {
     method: 'PATCH',
     token,
-    body: { status },
   });
 }
 

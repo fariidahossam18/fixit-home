@@ -4,11 +4,12 @@
   "description": "FixIt Home - home services booking platform (MERN)",
   "scripts": {
     "server": "node --watch server/index.js",
-    "client": "webpack serve --mode development",
-    "build": "webpack --mode production",
+    "client": "npm --prefix client start",
+    "build": "npm --prefix client run build",
     "start": "node server/index.js",
     "seed": "node server/seed.js",
-    "test": "node server/test/apiTest.js"
+    "test": "node server/test/apiTest.js",
+    "install-all": "npm install && npm --prefix client install"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

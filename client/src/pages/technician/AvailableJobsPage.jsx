@@ -76,7 +76,9 @@ function AvailableJobsPage() {
         : [];
 
     return jobs.filter((job) => {
-      if (job.status !== 'Open') return false;
+      // Open and Quoted jobs both still accept quotes
+      if (job.status !== 'Open' && job.status !== 'Quoted') return false;
+      if (job.alreadyQuoted) return false;
 
       if (categoryFilter) {
         if (job.category !== categoryFilter) return false;

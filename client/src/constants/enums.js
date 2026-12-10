@@ -36,7 +36,7 @@ export const COMMON_AREAS = [
   'Mohandessin',
   '6th of October',
   'Sheikh Zayed',
-  'Abbassia',
+  'Downtown',
 ];
 
 export const SCHEMA_LIMITS = {

@@ -118,6 +118,22 @@ const acceptQuote = async (req, res) => {
   res.json({ message: 'Quote accepted', quote, job });
 };
 
+// PATCH /api/quotes/:id/reject  (customer) - reject one pending quote on their job
+const rejectQuote = async (req, res) => {
+  const quote = await Quote.findById(req.params.id);
+  if (!quote) return res.status(404).json({ message: 'Quote not found' });
+
+  const job = await JobRequest.findById(quote.jobRequest);
+  if (!job) return res.status(404).json({ message: 'Job not found' });
+  if (job.customer.toString() !== req.user.userId) return res.status(403).json({ message: 'This is not your job' });
+  if (quote.status !== 'Pending') return res.status(400).json({ message: 'Only pending quotes can be rejected' });
+
+  quote.status = 'Rejected';
+  await quote.save();
+  await reopenIfNoPendingQuotes(quote.jobRequest);
+  res.json(quote);
+};
+
 // PATCH /api/quotes/:id/withdraw  (technician)
 const withdrawQuote = async (req, res) => {
   const { quote, status, message } = await findOwnQuote(req);
@@ -141,4 +157,4 @@ const deleteQuote = async (req, res) => {
   res.json({ message: 'Quote deleted' });
 };
 
-module.exports = { createQuote, getMyQuotes, updateQuote, acceptQuote, withdrawQuote, deleteQuote };
+module.exports = { createQuote, getMyQuotes, updateQuote, acceptQuote, rejectQuote, withdrawQuote, deleteQuote };

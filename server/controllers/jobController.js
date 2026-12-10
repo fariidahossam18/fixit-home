@@ -129,11 +129,11 @@ const updateJob = async (req, res) => {
   res.json(job);
 };
 
-// PATCH /api/jobs/:id/cancel  (customer)
+// PATCH /api/jobs/:id/cancel  (customer owner, or admin)
 const cancelJob = async (req, res) => {
   const job = await JobRequest.findById(req.params.id);
   if (!job) return res.status(404).json({ message: 'Job not found' });
-  if (!isOwner(job, req)) return res.status(403).json({ message: 'This is not your job' });
+  if (req.user.role !== 'admin' && !isOwner(job, req)) return res.status(403).json({ message: 'This is not your job' });
   if (!['Open', 'Quoted'].includes(job.status)) {
     return res.status(400).json({ message: 'Only open jobs can be cancelled' });
   }
