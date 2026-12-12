@@ -14,7 +14,7 @@ and no way to compare offers. FixIt Home gives verified technicians, transparent
 |------|----|------|
 | Farida Hossam | 58-1136 | Backend and Database |
 | Nour Haytham | 61-4359 | Frontend |
-| Fayrouz Muhammad | 61-6697 | Integration |
+| Fayrouz Muhammad | 61-6697 | Authentication & Authorization, Integration |
 
 ## Features
 
