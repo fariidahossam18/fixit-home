@@ -1,5 +1,6 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }); // loads .env into process.env
 const express = require('express');
+const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const mongoose = require('mongoose');
@@ -26,6 +27,8 @@ connection.on('connected', () => console.log('Connected to MongoDB'));
 connection.on('error', (err) => console.log('MongoDB connection error:', err.message));
 
 // ---------- Middleware ----------
+// Lets the frontend on Vercel call this API (CLIENT_URL is set on Render)
+app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json()); // JSON request bodies -> req.body
 app.use(express.urlencoded({ extended: true })); // HTML form bodies -> req.body
 app.use((req, res, next) => {
@@ -56,6 +59,6 @@ app.get('/*splat', (req, res) => {
 // ---------- Error handler (must be last) ----------
 app.use(errorHandler);
 
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
   console.log(`FixIt Home server listening on http://localhost:${port}`);
 });

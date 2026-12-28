@@ -1,4 +1,5 @@
-const API_BASE_URL = '/api';
+// API_URL is the Render address in production; empty locally (dev server proxy)
+const API_BASE_URL = `${process.env.API_URL}/api`;
 
 export async function requestApi(endpoint, options = {}) {
   const {

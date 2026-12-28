@@ -9,7 +9,7 @@ const JobRequest = require('./models/JobRequest');
 const Quote = require('./models/Quote');
 const updateTechnicianRating = require('./utils/updateTechnicianRating');
 
-const PASSWORD = 'Password123';
+const PASSWORD = process.env.SEED_PASSWORD || 'Password123';
 
 // date helper: days from today (negative = in the past)
 function daysFromNow(days) {
